@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Adisyon Takip</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Adisyon">
+<meta name="theme-color" content="#0f1117">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #181c27;
+  --surface2: #1e2335;
+  --surface3: #252b3d;
+  --border: #2e3550;
+  --accent: #f59e0b;
+  --accent2: #3b82f6;
+  --accent3: #10b981;
+  --danger: #ef4444;
+  --text: #e8eaf0;
+  --text2: #9ba3be;
+  --text3: #5f6785;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  height: -webkit-fill-available;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding-bottom: var(--safe-bottom);
+  z-index: 100;
+}
+.nav-btn {
+  flex: 1;
+  padding: 10px 4px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  color: var(--text3);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+.nav-btn.active { color: var(--accent); }
+.nav-btn .nav-icon { font-size: 22px; line-height: 1; }
+.nav-badge {
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 18px);
+  background: var(--danger);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 10px;
+  min-width: 16px;
+  text-align: center;
+}
+
+/* ── PAGES ── */
+.page {
+  position: fixed;
+  inset: 0;
+  bottom: calc(50px + var(--safe-bottom));
+  padding-top: calc(var(--safe-top) + 0px);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+}
+.page.active { display: flex; }
+
+/* ── TOPBAR ── */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding-top: calc(12px + var(--safe-top));
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--accent);
+}
+.logo span { color: var(--text); }
+
+/* ── BUTTONS ── */
+.btn {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary { background: var(--accent); color: #000; }
+.btn-secondary { background: var(--surface3); color: var(--text); border: 1px solid var(--border); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-blue { background: var(--accent2); color: #fff; }
+.btn-sm { padding: 6px 12px; font-size: 13px; }
+.btn-full { width: 100%; justify-content: center; }
+
+/* ── SCROLLABLE CONTENT ── */
+.scroll-content {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 12px;
+}
+
+/* ── PAGE: MASALAR ── */
+.tables-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.table-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  position: relative;
+  min-height: 90px;
+}
+.table-card:active { transform: scale(0.97); }
+.table-card.has-items { border-color: var(--accent3); }
+.table-card.selected { border-color: var(--accent); background: var(--surface2); }
+.table-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+  margin-bottom: 8px;
+}
+.table-card.has-items .table-dot { background: var(--accent3); }
+.table-name {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.table-info { font-size: 11px; color: var(--text3); }
+.table-total-badge {
+  position: absolute;
+  top: 10px; right: 10px;
+  background: var(--accent);
+  color: #000;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 10px;
+}
+.add-table-card {
+  background: transparent;
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 90px;
+  color: var(--text3);
+  font-size: 13px;
+  font-weight: 500;
+}
+.add-table-card:active { background: var(--surface2); }
+
+/* ── PAGE: SİPARİŞ ── */
+.order-header-bar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  flex-shrink: 0;
+}
+.order-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.order-page-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+}
+.order-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.order-item-info { flex: 1; }
+.order-item-name { font-weight: 600; font-size: 14px; color: var(--text); }
+.order-item-cat { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.qty-controls { display: flex; align-items: center; gap: 10px; }
+.qty-btn {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface3);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 600;
+}
+.qty-btn:active { background: var(--border); }
+.qty-num {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  min-width: 24px;
+  text-align: center;
+}
+.item-price {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--accent);
+  min-width: 72px;
+  text-align: right;
+}
+.remove-item-btn {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text3);
+  cursor: pointer;
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+}
+.remove-item-btn:active { background: var(--danger); color: #fff; }
+
+.total-bar {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 14px 16px;
+  flex-shrink: 0;
+}
+.total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.total-label { font-size: 13px; color: var(--text3); }
+.total-amount {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 28px;
+  color: var(--accent);
+}
+
+/* ── PAGE: MENÜ ── */
+.menu-search-bar {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.search-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  outline: none;
+}
+.search-input::placeholder { color: var(--text3); }
+.cat-scroll {
+  display: flex;
+  gap: 7px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+.cat-scroll::-webkit-scrollbar { display: none; }
+.cat-pill {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.cat-pill.active { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+.menu-item-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 14px;
+  margin-bottom: 7px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.menu-item-row:active { background: var(--surface2); transform: scale(0.98); }
+.menu-item-info { flex: 1; }
+.menu-item-name { font-weight: 600; font-size: 14px; color: var(--text); }
+.menu-item-cat { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.menu-item-right { display: flex; align-items: center; gap: 10px; }
+.menu-item-price {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--accent3);
+}
+.add-circle {
+  width: 28px; height: 28px;
+  border-radius: 8px;
+  background: var(--accent2);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.no-table-warn {
+  background: rgba(245,158,11,0.1);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+/* ── PAGE: AYARLAR ── */
+.settings-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.settings-section h3 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.5px;
+  color: var(--text2);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.form-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.form-input, .form-select {
+  flex: 1;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  outline: none;
+}
+.form-select option { background: var(--surface2); }
+.cat-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cat-tag {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 13px; color: var(--text2);
+}
+.cat-tag button {
+  background: none; border: none; color: var(--text3);
+  cursor: pointer; font-size: 15px; padding: 0; line-height: 1;
+}
+.prod-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  margin-bottom: 6px;
+}
+.prod-row-name { flex: 1; font-size: 13px; font-weight: 500; color: var(--text); }
+.prod-row-cat { font-size: 11px; color: var(--text3); background: var(--surface3); padding: 2px 7px; border-radius: 10px; }
+.prod-row-price { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; color: var(--accent); min-width: 55px; text-align: right; }
+.prod-row button { background: none; border: none; color: var(--text3); cursor: pointer; font-size: 16px; padding: 0; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 999;
+  display: flex;
+  align-items: flex-end;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.hidden { display: none; }
+.modal-sheet {
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 20px calc(20px + var(--safe-bottom));
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.modal-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+.modal-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+.modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 48px 20px;
+  color: var(--text3);
+  gap: 12px; text-align: center;
+}
+.empty-state .icon { font-size: 52px; opacity: 0.3; }
+.empty-state p { font-size: 14px; line-height: 1.5; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed;
+  top: calc(16px + var(--safe-top));
+  left: 16px; right: 16px;
+  background: var(--surface3);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  z-index: 9999;
+  transform: translateY(-20px);
+  opacity: 0;
+  transition: all 0.25s;
+  text-align: center;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { border-color: var(--accent3); color: var(--accent3); }
+.toast.warning { border-color: var(--accent); color: var(--accent); }
+
+::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ══ PAGE: MASALAR ══ -->
+<div class="page active" id="page-tables">
+  <div class="topbar">
+    <div class="logo">🍽️ <span>Adisyon</span></div>
+    <div style="font-size:12px;color:var(--text3)" id="active-table-label"></div>
+  </div>
+  <div class="scroll-content">
+    <div class="tables-grid" id="tables-grid"></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: SİPARİŞ ══ -->
+<div class="page" id="page-order">
+  <div class="order-header-bar">
+    <div class="order-header-top">
+      <div class="order-page-title" id="order-page-title">–</div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-secondary" onclick="renameTable()">✏️</button>
+        <button class="btn btn-sm btn-danger" onclick="clearTable()">🗑️</button>
+      </div>
+    </div>
+    <div style="font-size:12px;color:var(--text3)" id="order-page-sub"></div>
+  </div>
+  <div class="scroll-content" id="order-items-list"></div>
+  <div class="total-bar" id="order-total-bar" style="display:none">
+    <div class="total-row">
+      <span class="total-label">Toplam</span>
+      <span class="total-amount" id="order-total-amount">₺0</span>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="checkout()" style="font-size:16px;padding:13px">✓ Hesap Kes</button>
+  </div>
+</div>
+
+<!-- ══ PAGE: MENÜ ══ -->
+<div class="page" id="page-menu">
+  <div class="topbar">
+    <div class="logo">🛒 Menü</div>
+    <div style="font-size:12px;color:var(--text3)" id="selected-table-menu-label"></div>
+  </div>
+  <div class="menu-search-bar">
+    <input class="search-input" id="search-input" placeholder="🔍 Ürün ara..." oninput="renderMenu()">
+  </div>
+  <div class="cat-scroll" id="cat-scroll"></div>
+  <div class="scroll-content" id="menu-list">
+    <div id="no-table-warn" class="no-table-warn" style="display:none">
+      ⚠️ Ürün eklemek için önce Masalar sekmesinden masa seçin.
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: AYARLAR ══ -->
+<div class="page" id="page-settings">
+  <div class="topbar">
+    <div class="logo">⚙️ Yönetim</div>
+  </div>
+  <div class="scroll-content">
+
+    <!-- Kategori -->
+    <div class="settings-section">
+      <h3>Kategori Ekle</h3>
+      <div class="form-row">
+        <input class="form-input" id="new-cat-input" placeholder="Kategori adı..." />
+        <button class="btn btn-blue" onclick="addCategory()" style="flex-shrink:0">+ Ekle</button>
+      </div>
+      <div class="cat-tags" id="cat-tags"></div>
+    </div>
+
+    <!-- Ürün Ekle -->
+    <div class="settings-section">
+      <h3>Yeni Ürün Ekle</h3>
+      <div class="form-row">
+        <input class="form-input" id="new-prod-name" placeholder="Ürün adı..." />
+      </div>
+      <div class="form-row">
+        <input class="form-input" id="new-prod-price" placeholder="Fiyat (₺)" type="number" min="0" step="0.5" />
+        <select class="form-select" id="new-prod-cat">
+          <option value="">Kategori seç</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="addProduct()">+ Ürün Ekle</button>
+    </div>
+
+    <!-- Ürün Listesi -->
+    <div class="settings-section">
+      <h3>Ürünler (<span id="prod-count">0</span>)</h3>
+      <div id="prod-list"></div>
+    </div>
+
+    <!-- Masa Yönetimi -->
+    <div class="settings-section">
+      <h3>Masa Ekle</h3>
+      <div class="form-row">
+        <input class="form-input" id="new-table-name" placeholder="örn. Masa 5, Teras 1..." />
+        <button class="btn btn-primary" onclick="addTable()" style="flex-shrink:0">+ Ekle</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ BOTTOM NAV ══ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-tables" onclick="showPage('tables')">
+    <span class="nav-icon">🍽️</span>
+    <span>Masalar</span>
+  </button>
+  <button class="nav-btn" id="nav-order" onclick="showPage('order')" style="position:relative">
+    <span class="nav-icon">📋</span>
+    <span>Sipariş</span>
+    <span class="nav-badge" id="order-badge" style="display:none">0</span>
+  </button>
+  <button class="nav-btn" id="nav-menu" onclick="showPage('menu')">
+    <span class="nav-icon">🛒</span>
+    <span>Menü</span>
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="showPage('settings')">
+    <span class="nav-icon">⚙️</span>
+    <span>Yönetim</span>
+  </button>
+</nav>
+
+<!-- MODAL: Rename -->
+<div class="modal-overlay hidden" id="modal-rename">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">✏️ Masa Adını Değiştir</div>
+    <input class="form-input" id="rename-input" placeholder="Yeni ad..." style="width:100%" />
+    <div class="modal-actions">
+      <button class="btn btn-secondary btn-full" onclick="closeModal('modal-rename')">İptal</button>
+      <button class="btn btn-primary btn-full" onclick="confirmRename()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Checkout -->
+<div class="modal-overlay hidden" id="modal-checkout">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div style="text-align:center;font-size:44px;margin-bottom:10px">🧾</div>
+    <div class="modal-title" id="checkout-title" style="text-align:center"></div>
+    <div id="checkout-items" style="margin:12px 0;background:var(--surface2);border-radius:10px;padding:12px;max-height:200px;overflow-y:auto"></div>
+    <div style="text-align:center">
+      <div style="font-size:12px;color:var(--text3);margin-bottom:4px">Toplam Tutar</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:36px;color:var(--accent);margin-bottom:16px" id="checkout-total"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary btn-full" onclick="closeModal('modal-checkout')">Geri</button>
+      <button class="btn btn-primary btn-full" onclick="confirmCheckout()" style="font-size:16px;padding:13px">✓ Ödeme Alındı</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state = {
+  tables: [
+    { id:1, name:'Masa 1', items:[] },
+    { id:2, name:'Masa 2', items:[] },
+    { id:3, name:'Masa 3', items:[] },
+    { id:4, name:'Masa 4', items:[] },
+    { id:5, name:'Teras 1', items:[] },
+  ],
+  categories: ['İçecekler','Yemekler','Tatlılar','Aperatifler'],
+  products: [
+    { id:1, name:'Türk Kahvesi', price:45, cat:'İçecekler' },
+    { id:2, name:'Çay', price:20, cat:'İçecekler' },
+    { id:3, name:'Ayran', price:25, cat:'İçecekler' },
+    { id:4, name:'Kola', price:35, cat:'İçecekler' },
+    { id:5, name:'Su', price:15, cat:'İçecekler' },
+    { id:6, name:'Karışık Pizza', price:180, cat:'Yemekler' },
+    { id:7, name:'Döner Dürüm', price:120, cat:'Yemekler' },
+    { id:8, name:'Tavuk Şiş', price:150, cat:'Yemekler' },
+    { id:9, name:'Lahmacun', price:60, cat:'Yemekler' },
+    { id:10, name:'Künefe', price:90, cat:'Tatlılar' },
+    { id:11, name:'Baklava', price:70, cat:'Tatlılar' },
+    { id:12, name:'Simit', price:20, cat:'Aperatifler' },
+    { id:13, name:'Patates Kızartması', price:55, cat:'Aperatifler' },
+  ],
+  selectedTable: null,
+  selectedCat: 'Tümü',
+  nextTableId: 10,
+  nextProdId: 100,
+};
+
+function save() {
+  try { localStorage.setItem('adisyon_state', JSON.stringify(state)); } catch(e){}
+}
+function load() {
+  try {
+    const d = localStorage.getItem('adisyon_state');
+    if (d) state = JSON.parse(d);
+  } catch(e){}
+}
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+function fmt(n) { return '₺' + n.toFixed(2).replace('.', ','); }
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = type === 'success' ? '✓ ' + msg : '⚠ ' + msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+
+// ─── NAV ─────────────────────────────────────────────────────────────────────
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'order') renderOrder();
+  if (name === 'menu') renderMenu();
+  if (name === 'settings') renderSettings();
+  if (name === 'tables') renderTables();
+}
+
+// ─── TABLES ──────────────────────────────────────────────────────────────────
+function tableTotal(t) {
+  return t.items.reduce((s, i) => s + i.price * i.qty, 0);
+}
+
+function renderTables() {
+  const grid = document.getElementById('tables-grid');
+  const label = document.getElementById('active-table-label');
+  const sel = state.tables.find(t => t.id === state.selectedTable);
+  label.textContent = sel ? '🟡 ' + sel.name + ' seçili' : '';
+
+  grid.innerHTML = state.tables.map(t => {
+    const total = tableTotal(t);
+    const hasItems = t.items.length > 0;
+    const isSelected = t.id === state.selectedTable;
+    return `<div class="table-card ${hasItems?'has-items':''} ${isSelected?'selected':''}" onclick="selectTable(${t.id})">
+      <div class="table-dot"></div>
+      <div class="table-name">${t.name}</div>
+      <div class="table-info">${hasItems ? t.items.reduce((s,i)=>s+i.qty,0) + ' ürün' : 'Boş'}</div>
+      ${hasItems ? `<div class="table-total-badge">${fmt(total)}</div>` : ''}
+    </div>`;
+  }).join('') +
+  `<div class="add-table-card" onclick="showPage('settings')">
+    <span style="font-size:24px">➕</span>
+    <span>Masa Ekle</span>
+  </div>`;
+}
+
+function selectTable(id) {
+  state.selectedTable = id;
+  save();
+  renderTables();
+  updateBadge();
+  showToast(state.tables.find(t=>t.id===id).name + ' seçildi');
+}
+
+// ─── ORDER ───────────────────────────────────────────────────────────────────
+function updateBadge() {
+  const t = state.tables.find(x => x.id === state.selectedTable);
+  const badge = document.getElementById('order-badge');
+  if (t && t.items.length > 0) {
+    badge.style.display = 'block';
+    badge.textContent = t.items.reduce((s,i)=>s+i.qty, 0);
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function renderOrder() {
+  const t = state.tables.find(x => x.id === state.selectedTable);
+  const title = document.getElementById('order-page-title');
+  const sub = document.getElementById('order-page-sub');
+  const list = document.getElementById('order-items-list');
+  const bar = document.getElementById('order-total-bar');
+
+  if (!t) {
+    title.textContent = 'Masa Seçilmedi';
+    sub.textContent = 'Masalar sekmesinden masa seçin';
+    list.innerHTML = `<div class="empty-state"><div class="icon">🍽️</div><p>Masalar sekmesinden bir masa seçin</p></div>`;
+    bar.style.display = 'none';
+    return;
+  }
+
+  title.textContent = t.name;
+  sub.textContent = t.items.length === 0 ? 'Menü\'den ürün ekleyin' : `${t.items.reduce((s,i)=>s+i.qty,0)} adet ürün`;
+
+  if (t.items.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">➕</div><p>Menü sekmesinden ürün ekleyin</p></div>`;
+    bar.style.display = 'none';
+  } else {
+    list.innerHTML = t.items.map((item, idx) => `
+      <div class="order-item">
+        <div class="order-item-info">
+          <div class="order-item-name">${item.name}</div>
+          <div class="order-item-cat">${item.cat}</div>
+        </div>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="changeQty(${idx},-1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${idx},1)">+</button>
+        </div>
+        <div class="item-price">${fmt(item.price * item.qty)}</div>
+        <button class="remove-item-btn" onclick="removeItem(${idx})">✕</button>
+      </div>
+    `).join('');
+    bar.style.display = 'block';
+    document.getElementById('order-total-amount').textContent = fmt(tableTotal(t));
+  }
+  updateBadge();
+}
+
+function changeQty(idx, delta) {
+  const t = state.tables.find(x => x.id === state.selectedTable);
+  if (!t) return;
+  t.items[idx].qty += delta;
+  if (t.items[idx].qty <= 0) t.items.splice(idx, 1);
+  save(); renderOrder(); renderTables();
+}
+
+function removeItem(idx) {
+  const t = state.tables.find(x => x.id === state.selectedTable);
+  if (!t) return;
+  t.items.splice(idx, 1);
+  save(); renderOrder(); renderTables();
+}
+
+function clearTable() {
+  const t = state.tables.find(x => x.id === state.selectedTable);
+  if (!t || t.items.length === 0) return showToast('Masa zaten boş', 'warning');
+  if (!confirm(t.name + ' masasını temizlemek istiyor musunuz?')) return;
+  t.items = [];
+  save(); renderOrder(); renderTables();
+  showToast('Masa temizlendi');
+}
+
+function renameTable() {
+  const t = state.tables.find(x => x.id === state.selectedTable);
+  if (!t) return showToast('Masa seçilmedi', 'warning');
+  document.getElementById('rename-input').value = t.name;
+  openModal('modal-rename');
+  setTimeout(() => document.getElementById('rename-input').focus(), 300);
+}
+
+function confirmRename() {
+  const name = document.getElementById('rename-input').value.trim();
+  if (!name) return showToast('Ad girin', 'warning');
+  const t = state.tables.find(x => x.id === state.selectedTable);
+  if (t) { t.name = name; save(); renderOrder(); renderTables(); }
+  closeModal('modal-rename');
+  showToast('Ad değiştirildi');
+}
+
+function checkout() {
+  const t = state.tables.find(x => x.id === state.selectedTable);
+  if (!t || t.items.length === 0) return;
+  document.getElementById('checkout-title').textContent = t.name + ' — Hesap';
+  document.getElementById('checkout-items').innerHTML = t.items.map(i =>
+    `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span style="color:var(--text2)">${i.name} × ${i.qty}</span>
+      <span style="font-family:'Syne',sans-serif;font-weight:700;color:var(--accent)">${fmt(i.price*i.qty)}</span>
+    </div>`
+  ).join('');
+  document.getElementById('checkout-total').textContent = fmt(tableTotal(t));
+  openModal('modal-checkout');
+}
+
+function confirmCheckout() {
+  const t = state.tables.find(x => x.id === state.selectedTable);
+  if (t) { t.items = []; }
+  save(); renderOrder(); renderTables();
+  closeModal('modal-checkout');
+  showToast('Ödeme alındı! Masa temizlendi.');
+}
+
+// ─── MENU ────────────────────────────────────────────────────────────────────
+function renderCats() {
+  const cats = ['Tümü', ...state.categories];
+  document.getElementById('cat-scroll').innerHTML = cats.map(c =>
+    `<button class="cat-pill ${state.selectedCat===c?'active':''}" onclick="selectCat('${c}')">${c}</button>`
+  ).join('');
+}
+
+function selectCat(cat) {
+  state.selectedCat = cat;
+  renderCats();
+  renderMenu();
+}
+
+function renderMenu() {
+  const t = state.tables.find(x => x.id === state.selectedTable);
+  const warn = document.getElementById('no-table-warn');
+  warn.style.display = t ? 'none' : 'block';
+
+  const q = (document.getElementById('search-input').value || '').toLowerCase();
+  let prods = state.products;
+  if (state.selectedCat !== 'Tümü') prods = prods.filter(p => p.cat === state.selectedCat);
+  if (q) prods = prods.filter(p => p.name.toLowerCase().includes(q));
+
+  const label = document.getElementById('selected-table-menu-label');
+  label.textContent = t ? '🟡 ' + t.name : 'Masa seçilmedi';
+
+  const el = document.getElementById('menu-list');
+  const items = prods.map(p => `
+    <div class="menu-item-row" onclick="addToOrder(${p.id})">
+      <div class="menu-item-info">
+        <div class="menu-item-name">${p.name}</div>
+        <div class="menu-item-cat">${p.cat}</div>
+      </div>
+      <div class="menu-item-right">
+        <span class="menu-item-price">${fmt(p.price)}</span>
+        <span class="add-circle">+</span>
+      </div>
+    </div>
+  `).join('');
+  el.innerHTML = (t ? '' : `<div id="no-table-warn" class="no-table-warn">⚠️ Ürün eklemek için önce Masalar sekmesinden masa seçin.</div>`) + 
+    (prods.length === 0 ? `<div class="empty-state"><div class="icon">🔍</div><p>Ürün bulunamadı</p></div>` : items);
+}
+
+function addToOrder(prodId) {
+  if (!state.selectedTable) return showToast('Önce masa seçin', 'warning');
+  const t = state.tables.find(x => x.id === state.selectedTable);
+  const p = state.products.find(x => x.id === prodId);
+  if (!t || !p) return;
+  const existing = t.items.find(i => i.prodId === prodId);
+  if (existing) { existing.qty++; }
+  else { t.items.push({ prodId: p.id, name: p.name, price: p.price, cat: p.cat, qty: 1 }); }
+  save(); renderTables(); updateBadge();
+  showToast(p.name + ' eklendi');
+}
+
+// ─── SETTINGS ────────────────────────────────────────────────────────────────
+function renderSettings() {
+  // cats
+  document.getElementById('cat-tags').innerHTML = state.categories.map(c =>
+    `<div class="cat-tag">${c}<button onclick="deleteCategory('${c}')">✕</button></div>`
+  ).join('');
+  // prod cat select
+  const sel = document.getElementById('new-prod-cat');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Kategori seç</option>' +
+    state.categories.map(c => `<option value="${c}" ${cur===c?'selected':''}>${c}</option>`).join('');
+  // products
+  document.getElementById('prod-count').textContent = state.products.length;
+  document.getElementById('prod-list').innerHTML = state.products.length === 0
+    ? `<div style="color:var(--text3);font-size:13px;padding:8px">Henüz ürün yok.</div>`
+    : state.products.map(p => `
+      <div class="prod-row">
+        <span class="prod-row-name">${p.name}</span>
+        <span class="prod-row-cat">${p.cat}</span>
+        <span class="prod-row-price">${fmt(p.price)}</span>
+        <button onclick="deleteProduct(${p.id})">✕</button>
+      </div>`).join('');
+}
+
+function addCategory() {
+  const name = document.getElementById('new-cat-input').value.trim();
+  if (!name) return showToast('Kategori adı girin', 'warning');
+  if (state.categories.includes(name)) return showToast('Bu kategori var', 'warning');
+  state.categories.push(name);
+  document.getElementById('new-cat-input').value = '';
+  save(); renderSettings(); renderCats(); renderMenu();
+  showToast(name + ' eklendi');
+}
+
+function deleteCategory(cat) {
+  if (!confirm(cat + ' kategorisini ve ürünlerini silmek istiyor musunuz?')) return;
+  state.categories = state.categories.filter(c => c !== cat);
+  state.products = state.products.filter(p => p.cat !== cat);
+  save(); renderSettings(); renderCats(); renderMenu();
+  showToast(cat + ' silindi');
+}
+
+function addProduct() {
+  const name = document.getElementById('new-prod-name').value.trim();
+  const price = parseFloat(document.getElementById('new-prod-price').value);
+  const cat = document.getElementById('new-prod-cat').value;
+  if (!name) return showToast('Ürün adı girin', 'warning');
+  if (isNaN(price) || price <= 0) return showToast('Geçerli fiyat girin', 'warning');
+  if (!cat) return showToast('Kategori seçin', 'warning');
+  state.products.push({ id: state.nextProdId++, name, price, cat });
+  document.getElementById('new-prod-name').value = '';
+  document.getElementById('new-prod-price').value = '';
+  save(); renderSettings(); renderMenu();
+  showToast(name + ' eklendi');
+}
+
+function deleteProduct(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p || !confirm(p.name + ' silinsin mi?')) return;
+  state.products = state.products.filter(x => x.id !== id);
+  save(); renderSettings(); renderMenu();
+  showToast(p.name + ' silindi');
+}
+
+function addTable() {
+  const name = document.getElementById('new-table-name').value.trim();
+  if (!name) return showToast('Masa adı girin', 'warning');
+  state.tables.push({ id: state.nextTableId++, name, items: [] });
+  document.getElementById('new-table-name').value = '';
+  save(); renderTables();
+  showToast(name + ' eklendi');
+}
+
+// ─── MODAL CLOSE ON BG ───────────────────────────────────────────────────────
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.add('hidden'); });
+});
+
+// ─── SERVICE WORKER ──────────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+load();
+renderTables();
+renderCats();
+renderMenu();
+updateBadge();
+</script>
+</body>
+</html>
